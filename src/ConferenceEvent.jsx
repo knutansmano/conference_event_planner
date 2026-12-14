@@ -41,9 +41,9 @@ const ConferenceEvent = () => {
     };
 
     const handleMealSelection = (index) => {
-      const item = mealsItems[index];
+      const item = mealItems[index];
       if(item.selected && item.type==="mealForPeople"){
-        const newNumberOfPeople = item.selected ? newNumberOfPeople:0;
+        const newNumberOfPeople = item.selected ? numberOfPeople:0;
         dispatch(toggleMealSelection(index,newNumberOfPeople));
       }
       else{
@@ -73,10 +73,12 @@ const ConferenceEvent = () => {
           });}
         else if(section==="meal"){
           mealItems.forEach((item)=>{
-            totalCost+=item.cost*item*item.quantity;
+            if(item.selected){
+              totalCost+=item.cost*numberOfPeople;
+            }
           })
         }
-        }
+        
         return totalCost;
       };
     const venueTotalCost = calculateTotalCost("venue");
@@ -89,7 +91,7 @@ const ConferenceEvent = () => {
             setShowItems(!showItems); // Toggle showItems to true only if it's currently false
           }
         }
-      }
+      };
 
     return (
         <>
@@ -201,74 +203,71 @@ const ConferenceEvent = () => {
 
                             </div>
 
-                            {/* Meal Section */}
+                           {/* Meal Section */}
+<div id="meals" className="venue_container container_main">
+  <div className="text">
+    <h1>Meals Selection</h1>
+  </div>
 
-                            <div id="meals" className="venue_container container_main">
-                              <div className="input-container venue_selection">
-	                            <label htmlFor="numberOfPeople"><h3>Number of People:</h3></label>
-                              <input type="number" className="input_box5" id="numberOfPeople" value={numberOfPeople}
-	                             onChange={(e) => {
-                               const value = parseInt(e.target.value);
+  <div className="input-container venue_selection">
+    <label htmlFor="numberOfPeople">
+      <h3>Number of People:</h3>
+    </label>
+    <input
+      type="number"
+      className="input_box5"
+      id="numberOfPeople"
+      value={numberOfPeople}
+      onChange={(e) => {
+        const value = parseInt(e.target.value, 10);
+        if (isNaN(value) || value < 1) {
+          setNumberOfPeople(1);
+        } else {
+          setNumberOfPeople(value);
+        }
+      }}
+      min="1"
+    />
+  </div>
 
-                               if (isNaN(value) || value < 1) {
-                               setNumberOfPeople(1);
-                               } else {
-                               setNumberOfPeople(value);
-                               }
-                         }}
-		                         min="1"
-	                          />
-                          </div>
-                          <div className="meal_selection">
-	                          {mealsItems.map((item, index) => (
-		                        <div className="meal_item" key={index} style={{ padding: 15 }}>
-			                      <div className="inner">
-				                    <input type="checkbox" id={ `meal_${index}` }
-					                       checked={ item.selected }
-        			                   onChange={() => handleMealSelection(index)}
-     			                  />
-				                  <label htmlFor={`meal_${index}`}> {item.name} </label>
-			                    </div>
-			                    <div className="meal_cost">${item.cost}</div>
-		                      </div>
-	))}
+  <div className="meal_selection">
+    {mealItems.map((item, index) => (
+      <div className="meal_item" key={index} style={{ padding: 15 }}>
+        <div className="inner">
+          <input
+            type="checkbox"
+            id={`meal_${index}`}
+            checked={Boolean(item.selected)}
+            onChange={() => handleMealSelection(index)}
+          />
+          <label htmlFor={`meal_${index}`}> {item.name} </label>
+        </div>
+        <div className="meal_cost">${item.cost}</div>
+      </div>
+    ))}
+  </div>
+
+  <div className="total_cost">Total Cost: ${mealTotalCost}</div>
 </div>
-
-
-
-                                <div className="text">
-
-                                    <h1>Meals Selection</h1>
-                                </div>
-
-                                <div className="input-container venue_selection">
-
-                                </div>
-                                <div className="meal_selection">
-
-                                </div>
-                                <div className="total_cost">Total Cost: </div>
-
-
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="total_amount_detail">
-                            <TotalCost totalCosts={totalCosts} handleClick={handleToggleItems} ItemsDisplay={() => <ItemsDisplay items={items} />} />
-                            <div className="total_cost">Total Cost: {venueTotalCost}</div>
-                            <div className="total_cost">Total Cost: {mealTotalCost}</div>
-                            <div className="total_cost">Total Cost: {avTotalCost}</div>
-                        </div>
-                    )
-                }
-
-
-
+</div>
+) : (
+<div className="total_amount_detail">
+  <TotalCost
+    totalCosts={totalCosts}
+    handleClick={handleToggleItems}
+    ItemsDisplay={() => <ItemsDisplay items={items} />}
+  />
+  <div className="total_cost">Venue Total Cost: ${venueTotalCost}</div>
+  <div className="total_cost">Meals Total Cost: ${mealTotalCost}</div>
+  <div className="total_cost">Add-ons Total Cost: ${avTotalCost}</div>
+</div>
+)
+}
 
             </div>
         </>
 
     );
-
+  }
 
 export default ConferenceEvent;
